@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Krishi Chakra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Krishi Chakra</h1>
+    <p>Your AI Farm Advisor</p>
+  </header>
+
+  <main class="container">
+    <aside class="left-panel">
+      <button id="reset-demo" class="reset-btn">Reset Demo Data</button>
+
+      <div class="farm-data-card">
+        <h3>Live Farm Data</h3>
+        <ul id="sensor-data"></ul>
+      </div>
+
+      <div class="notification-card">
+        <h3>Notifications</h3>
+        <ul id="notifications"></ul>
+      </div>
+
+      <div class="best-crops-card">
+        <h3>Best Crops</h3>
+        <ul id="best-crops"></ul>
+      </div>
+    </aside>
+
+    <section class="center-panel">
+      <div class="chat-box" id="chat-box"></div>
+      <input type="text" id="user-input" placeholder="Ask Krishi Chakra..." />
+      <button id="send-btn">Send</button>
+    </section>
+
+    <aside class="right-panel">
+      <div class="graph-card">
+        <h3>Farm Data Trends</h3>
+        <canvas id="farm-graph"></canvas>
+      </div>
+
+      <div class="season-card">
+        <h3>Current Crop Season</h3>
+        <p id="current-season">Wet Season (Paddy + Fish)</p>
+      </div>
+
+      <div class="general-qa-card">
+        <h3>FAQs</h3>
+        <ul id="general-qa"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
