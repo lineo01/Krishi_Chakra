@@ -1,65 +1,77 @@
-// server.js
-import express from 'express';
-import fetch from 'node-fetch';
-import cors from 'cors';
+import express from "express";
+import fetch from "node-fetch";
+import cors from "cors";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 🔑 Hardcoded OpenRouter API key for demo
-const OPENROUTER_API_KEY = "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"; // Replace with your key
+// <-- Paste your OpenRouter API key here
+const OPENROUTER_API_KEY = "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";
 
-// AI endpoint
-app.post('/api/openrouter', async (req, res) => {
-  const { query, sensors } = req.body;
-
-  // Debug: log incoming request
-  console.log("Incoming query:", query);
-  console.log("Sensor data:", sensors);
-
-  const systemPrompt = `You are Krishi Chakra, an AI farm advisor. 
-Sensors: ${JSON.stringify(sensors)}
-Answer the query in simple, personalized advice.`;
-
+app.post("/api/openrouter", async (req, res) => {
   try {
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`
-      },
-body: JSON.stringify({
-  model: "minimax/minimax-m2:free",
-  messages: [
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: query }
-  ]
-})
+    const { query } = req.body;
 
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "minimax/minimax-m2:free",
+        messages: [
+          {
+            role: "system",
+            content: `You are an advanced agricultural AI monitoring system.
+Respond ONLY in strict JSON.
+JSON structure:
+{
+  "sensors": {"soilMoisture": number, "pH": number, "waterLevel": number, "temperature": number, "sunlight": number},
+  "bestCrops": [string],
+  "aiTips": [string],
+  "plantHealth": "Good" | "Moderate" | "Bad",
+  "farmDesc": string,
+  "alerts": [string]
+}
+No explanations, no markdown, no text outside JSON.`
+          },
+          { role: "user", content: query }
+        ]
+      })
     });
 
-    const data = await response.json();
-console.log("Full API response:", JSON.stringify(data, null, 2));
+    const text = await response.text();
 
-if (data.choices && data.choices[0] && data.choices[0].message) {
-    res.json({ answer_text: data.choices[0].message.content });
-} else if (data.error) {
-    // Handle API errors
-    console.error("API returned an error:", data.error);
-    res.json({ answer_text: "AI returned an error: " + data.error.message });
-} else {
-    console.error("Unexpected API response format:", data);
-    res.json({ answer_text: "AI returned unexpected data." });
-}
+    if (!response.ok) {
+      console.error("⚠️ OpenRouter API error:", response.status, text);
+      return res.status(500).json({
+        error: "OpenRouter API error",
+        status: response.status,
+        details: text
+      });
+    }
+
+    const data = JSON.parse(text);
+    const answer_text = data.choices?.[0]?.message?.content?.trim() || null;
+
+    if (!answer_text) {
+      console.error("⚠️ No valid AI response received:", data);
+      return res.status(500).json({ error: "AI response missing" });
+    }
+
+    res.json({ answer_text });
 
   } catch (err) {
-    // Debug: log the full error
-    console.error("Error connecting to AI:", err);
-    res.json({ answer_text: "Error connecting to AI." });
+    console.error("🔥 Server AI error:", err);
+    res.status(500).json({
+      error: "Server error",
+      message: err.message,
+      stack: err.stack
+    });
   }
 });
 
-// Start server
 const PORT = 3000;
-app.listen(PORT, () => console.log(`AI server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`🚀 AI backend running on http://localhost:${PORT}`));

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Krishi Chakra</title>
+  <title>Krishi Chakra - AI Farm Intelligence</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -10,50 +10,69 @@
   <header>
     <h1>Krishi Chakra</h1>
     <p>Your AI Farm Advisor</p>
+    <div id="api-setup" style="margin-bottom:20px; text-align:center;">
+  <input id="api-key-input" type="password" placeholder="Enter your OpenRouter API key" style="width: 300px; padding: 6px;">
+  <button id="save-key-btn">Save Key</button>
+  <span id="key-status" style="margin-left:10px; color:#0f0;"></span>
+</div>
+
   </header>
+  
 
-  <main class="container">
-    <aside class="left-panel">
-      <button id="reset-demo" class="reset-btn">Reset Demo Data</button>
+  <main class="main-container">
+    <!-- LEFT: Histogram -->
+    <div class="left-panel">
+      <div class="card histogram-card">
+        <h2>📊 Sensor Data Histogram</h2>
+        <div class="graph-wrapper">
+          <canvas id="sensorGraph"></canvas>
+        </div>
+      </div>
+      <div class="card farm-info-card">
+        <h2>🌄 Farm Info</h2>
+        <ul>
+          <li>Location: Hilly Mountain</li>
+          <li>Area: 2 Acres</li>
+          <li>Soil Type: Loamy</li>
+          <li>Season: Wet / Dry</li>
+        </ul>
+      </div>
+      <div class="card notifications-card">
+  <h2>🔔 Alerts</h2>
+  <ul id="alerts-list"></ul>
+</div>
 
-      <div class="farm-data-card">
-        <h3>Live Farm Data</h3>
-        <ul id="sensor-data"></ul>
+<div class="card farm-desc-card">
+  <h2>📝 Farm Summary</h2>
+  <p id="farm-desc">Loading farm analysis...</p>
+</div>
+    </div>
+
+    <!-- RIGHT: Chat -->
+    <div class="right-panel">
+      <div class="card chat-card">
+        <div id="chat-box" class="chat-box"></div>
+        <div class="chat-input">
+          <input type="text" id="user-input" placeholder="Ask Krishi Chakra..." />
+          <button id="send-btn">Send</button>
+        </div>
       </div>
 
-      <div class="notification-card">
-        <h3>Notifications</h3>
-        <ul id="notifications"></ul>
+      <div class="card plant-health-card">
+        <h2>🌱 Plant Health Status</h2>
+        <p id="plant-health">Good ✅</p>
       </div>
 
-      <div class="best-crops-card">
-        <h3>Best Crops</h3>
+      <div class="card best-crops-card">
+        <h2>🌾 Best Crops</h2>
         <ul id="best-crops"></ul>
       </div>
-    </aside>
 
-    <section class="center-panel">
-      <div class="chat-box" id="chat-box"></div>
-      <input type="text" id="user-input" placeholder="Ask Krishi Chakra..." />
-      <button id="send-btn">Send</button>
-    </section>
-
-    <aside class="right-panel">
-      <div class="graph-card">
-        <h3>Farm Data Trends</h3>
-        <canvas id="farm-graph"></canvas>
+      <div class="card ai-tips-card">
+        <h2>💡 Quick AI Tips</h2>
+        <ul id="ai-tips"></ul>
       </div>
-
-      <div class="season-card">
-        <h3>Current Crop Season</h3>
-        <p id="current-season">Wet Season (Paddy + Fish)</p>
-      </div>
-
-      <div class="general-qa-card">
-        <h3>FAQs</h3>
-        <ul id="general-qa"></ul>
-      </div>
-    </aside>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

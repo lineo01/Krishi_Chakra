@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Krishi Chakra - AI Farm Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Krishi Chakra</h1>
+    <p>Your AI Farm Advisor</p>
+  </header>
+
+  <main class="main-container">
+    <!-- LEFT: Histogram -->
+    <div class="left-panel">
+      <div class="card histogram-card">
+        <h2>📊 Sensor Data Histogram</h2>
+        <div class="graph-wrapper">
+          <canvas id="sensorGraph"></canvas>
+        </div>
+      </div>
+      <div class="card farm-info-card">
+        <h2>🌄 Farm Info</h2>
+        <ul>
+          <li>Location: Hilly Mountain</li>
+          <li>Area: 2 Acres</li>
+          <li>Soil Type: Loamy</li>
+          <li>Season: Wet / Dry</li>
+        </ul>
+      </div>
+      <div class="card notifications-card">
+  <h2>🔔 Alerts</h2>
+  <ul id="alerts-list"></ul>
+</div>
+
+<div class="card farm-desc-card">
+  <h2>📝 Farm Summary</h2>
+  <p id="farm-desc">Loading farm analysis...</p>
+</div>
+    </div>
+
+    <!-- RIGHT: Chat -->
+    <div class="right-panel">
+      <div class="card chat-card">
+        <div id="chat-box" class="chat-box"></div>
+        <div class="chat-input">
+          <input type="text" id="user-input" placeholder="Ask Krishi Chakra..." />
+          <button id="send-btn">Send</button>
+        </div>
+      </div>
+
+      <div class="card plant-health-card">
+        <h2>🌱 Plant Health Status</h2>
+        <p id="plant-health">Good ✅</p>
+      </div>
+
+      <div class="card best-crops-card">
+        <h2>🌾 Best Crops</h2>
+        <ul id="best-crops"></ul>
+      </div>
+
+      <div class="card ai-tips-card">
+        <h2>💡 Quick AI Tips</h2>
+        <ul id="ai-tips"></ul>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ----------------------
+// Demo Sensor Data
+// ----------------------
+let sensors = {
+  soilMoisture: 28,
+  pH: 5.9,
+  waterLevel: 15,
+  temperature: 26,
+  sunlight: 75
+};
+
+// Demo Best Crops & AI Tips
+let bestCrops = ["🌽 Corn","🥕 Carrot","🥬 Spinach"];
+let aiTips = ["💧 Water early in the morning","☀️ Rotate crops","🪱 Use organic fertilizer"];
+
+// ----------------------
+// Chat Simulation
+// ----------------------
+const chatBox = document.getElementById("chat-box");
+const userInput = document.getElementById("user-input");
+const sendBtn = document.getElementById("send-btn");
+
+sendBtn.onclick = () => {
+  const msg = userInput.value.trim();
+  if(!msg) return;
+
+  addChatMessage("You", msg);
+  addChatMessage("Krishi Chakra", "Processing...");
+  userInput.value = "";
+
+  setTimeout(()=>{
+    const reply = "✅ Keep your soil balanced. Maintain water level at 30%.";
+    chatBox.lastChild.textContent = "Krishi Chakra: "+reply;
+  }, 1000);
+};
+
+function addChatMessage(sender,text){
+  const div = document.createElement("div");
+  div.textContent = `${sender}: ${text}`;
+  div.className = sender === "You" ? "chat-user" : "chat-ai";
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// ----------------------
+// Histogram Setup
+// ----------------------
+let sensorChart;
+function createHistogram(){
+  const ctx = document.getElementById("sensorGraph").getContext("2d");
+  if(sensorChart){
+    sensorChart.data.datasets[0].data = Object.values(sensors);
+    sensorChart.update();
+    return;
+  }
+  sensorChart = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:Object.keys(sensors),
+      datasets:[{
+        label:'Sensor Values',
+        data:Object.values(sensors),
+        backgroundColor:'rgba(0, 123, 255, 0.7)',
+        borderColor:'#007bff',
+        borderWidth:1
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      scales:{
+        y:{
+          beginAtZero:true,
+          ticks:{color:'#00ff6a',stepSize:5}
+        },
+        x:{ticks:{color:'#00ff6a'}}
+      },
+      plugins:{legend:{labels:{color:'#00ff6a'}}}
+    }
+  });
+}
+
+// ----------------------
+// Alerts & Farm Description
+// ----------------------
+const alertsList = document.getElementById("alerts-list");
+const farmDescEl = document.getElementById("farm-desc");
+
+function checkAlerts() {
+  alertsList.innerHTML = "";
+  if(sensors.waterLevel < 10){
+    const li = document.createElement("li");
+    li.textContent = `⚠️ Water level too low: ${sensors.waterLevel}%`;
+    alertsList.appendChild(li);
+    playAlertSFX();
+  }
+  if(sensors.soilMoisture < 15){
+    const li = document.createElement("li");
+    li.textContent = `⚠️ Soil moisture is low: ${sensors.soilMoisture}%`;
+    alertsList.appendChild(li);
+    playAlertSFX();
+  }
+}
+
+function playAlertSFX(){
+  const audio = new Audio("https://www.myinstants.com/media/sounds/alarm.mp3");
+  audio.play();
+}
+
+function updateFarmDescription(){
+  farmDescEl.textContent = `📍 Farm is in hilly terrain. Soil moisture: ${sensors.soilMoisture}%, Water level: ${sensors.waterLevel}%, pH: ${sensors.pH}, Temp: ${sensors.temperature}°C, Sunlight: ${sensors.sunlight}%. Maintain water >20% and balanced soil.`;
+}
+
+// ----------------------
+// Update Sensors (Demo)
+// ----------------------
+function updateSensors(){
+  sensors.soilMoisture = Math.floor(Math.random()*50);
+  sensors.pH = (5 + Math.random()*3).toFixed(1);
+  sensors.waterLevel = Math.floor(Math.random()*50);
+  sensors.temperature = 20 + Math.floor(Math.random()*15);
+  sensors.sunlight = Math.floor(Math.random()*100);
+
+  // Plant health
+  const healthEl = document.getElementById("plant-health");
+  const healthScore = sensors.soilMoisture>20 && sensors.pH>5.5 ? "good":"bad";
+  healthEl.textContent = healthScore==="good"?"Good ✅":"Bad ⚠️";
+  healthEl.className = healthScore;
+
+  // Chart
+  createHistogram();
+
+  // Best crops
+  const cropsEl = document.getElementById("best-crops");
+  cropsEl.innerHTML = "";
+  bestCrops.forEach(c=>{const li=document.createElement("li");li.textContent=c;cropsEl.appendChild(li);});
+
+  // AI tips
+  const tipsEl = document.getElementById("ai-tips");
+  tipsEl.innerHTML="";
+  aiTips.forEach(t=>{const li=document.createElement("li");li.textContent=t;tipsEl.appendChild(li);});
+
+  // Alerts & farm description
+  checkAlerts();
+  updateFarmDescription();
+}
+
+// ----------------------
+// Initialize
+// ----------------------
+updateSensors();
+setInterval(updateSensors,10000);
+
+
+
+
+
+
+
+
+
+
+
+
+/* General */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background-color: #121212;
+  color: #E5E5E5;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  background: linear-gradient(90deg, #4F46E5, #8B5CF6);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+}
+
+.main-container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* Panels */
+.left-panel, .right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.left-panel { flex: 1; }
+.right-panel { flex: 1.5; }
+
+/* Cards */
+.card {
+  background-color: #1E1E2F;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+/* Histogram */
+.graph-wrapper {
+  height: 300px;
+  width: 100%;
+}
+
+#sensorGraph {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+/* Chat */
+.chat-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-box {
+  background-color: #2A2A3D;
+  border-radius: 10px;
+  height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+}
+
+.chat-input button {
+  padding: 10px 15px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(90deg,#4F46E5,#8B5CF6);
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Plant Health */
+#plant-health {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+#plant-health.good { color: #00FF00; }
+#plant-health.bad { color: #FF3333; }
+
+.notifications-card ul li {
+  padding: 5px 8px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  background-color: #2A2A3D;
+  color: #FFCC00;
+  font-weight: 500;
+}
+
+
+/* Lists */
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li { margin-bottom: 5px; }
+
+
+
+
+
+
+
+
+
+
+
+import express from 'express';
+import fetch from 'node-fetch';
+import cors from 'cors';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+const OPENROUTER_API_KEY = "sk-yourkeyhere";
+
+app.post('/api/ai', async (req, res) => {
+  const { query, sensors, farmInfo } = req.body;
+
+  const systemPrompt = `
+You are Krishi Chakra, an AI farm advisor.
+Farm Info: ${JSON.stringify(farmInfo)}
+Sensor Data: ${JSON.stringify(sensors)}
+
+Tasks:
+1. Answer user query.
+2. Suggest best crops (3) based on sensors.
+3. Provide 3 quick AI tips.
+4. Give a brief farm description.
+5. Provide alerts if any sensor is critical.
+Return as JSON:
+{ "reply": "...", "bestCrops": [...], "tips": [...], "alerts": [...], "farmDescription": "..." }
+  `;
+
+  try {
+    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENROUTER_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek/deepseek-chat-v3-0324:free',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: query || "Update AI dashboard" }
+        ]
+      })
+    });
+
+    const data = await response.json();
+
+    // Parse AI response
+    const aiContent = data?.choices?.[0]?.message?.content || "{}";
+    const aiJson = JSON.parse(aiContent); // Ensure AI returns valid JSON
+
+    res.json(aiJson);
+  } catch (err) {
+    console.error(err);
+    res.json({
+      reply: "Error connecting to AI.",
+      bestCrops: [],
+      tips: [],
+      alerts: [],
+      farmDescription: "Could not fetch AI description."
+    });
+  }
+});
+
+app.listen(3000, () => console.log("AI server running on port 3000"));
